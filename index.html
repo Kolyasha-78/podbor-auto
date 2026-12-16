@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Подбор авто</title>
+<meta name="theme-color" content="#177d3e">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23177d3e'/%3E%3Ccircle cx='14' cy='14' r='7' fill='none' stroke='white' stroke-width='3'/%3E%3Cline x1='19' y1='19' x2='26' y2='26' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box}
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;background:#f2f4f7;color:#14233d}
+header{background:#177d3e;color:#fff;padding:14px 20px;font-weight:700;font-size:18px}
+main{max-width:780px;margin:22px auto;padding:0 14px}
+.card{background:#fff;border-radius:12px;padding:20px;margin-bottom:16px;box-shadow:0 1px 4px rgba(0,0,0,.07)}
+h2{font-size:13px;letter-spacing:.08em;color:#8a93a3;font-weight:700;margin:0 0 12px}
+label{display:block;font-size:13px;color:#556;margin:10px 0 4px}
+input,select{width:100%;padding:10px;border:1px solid #cfd6e0;border-radius:8px;font-size:15px;background:#fff}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chip{padding:8px 14px;border:1px solid #cfd6e0;border-radius:20px;font-size:13px;cursor:pointer;background:#fff;user-select:none}
+.chip.on{background:#177d3e;border-color:#177d3e;color:#fff}
+.btn{display:inline-block;padding:12px 20px;border:0;border-radius:9px;font-size:15px;font-weight:600;cursor:pointer;background:#177d3e;color:#fff}
+.btn.gray{background:#eef1f5;color:#14233d;border:1px solid #d5dbe3}
+.btn.green{background:#0d9d58}
+.linkrow{display:flex;gap:8px;align-items:center;margin:9px 0}
+.linkrow a{flex:1;display:block;padding:11px 14px;border:1px solid #d5dbe3;border-radius:9px;text-decoration:none;color:#14233d;font-weight:600}
+.star{cursor:pointer;border:0;background:none;font-size:20px;filter:grayscale(1)}
+.star.on{filter:none}
+.sub{font-size:12px;color:#8a93a3;margin-top:4px}
+.item{display:flex;gap:8px;align-items:flex-start;padding:8px 0;border-top:1px solid #eef1f5;font-size:13px}
+.item a{color:#177d3e;word-break:break-all}
+.mini{font-size:12px;padding:4px 10px;border-radius:6px;border:1px solid #d5dbe3;background:#fff;cursor:pointer}
+.empty{color:#8a93a3;font-size:13px}
+</style>
+</head>
+<body>
+<header>Подбор авто</header>
+<main>
+<div class="card">
+  <h2>01 · ПАРАМЕТРЫ ПОИСКА</h2>
+  <label>Марка</label><select id="brand"><option value="">— любая марка —</option></select>
+  <label>Модель (необязательно)</label><select id="model" disabled><option value="">— сначала выберите марку —</option></select>
+  <div class="grid2">
+    <div><label>Город (необязательно)</label><input id="city" list="cities" placeholder="Санкт-Петербург"><datalist id="cities"></datalist></div>
+    <div><label>Пробег до, км</label><input id="km" inputmode="numeric" placeholder="150000"></div>
+  </div>
+  <div class="grid2">
+    <div><label>Цена от, ₽</label><input id="pmin" inputmode="numeric" placeholder="300000"></div>
+    <div><label>Цена до, ₽</label><input id="pmax" inputmode="numeric" placeholder="1500000"></div>
+  </div>
+  <div class="grid2">
+    <div><label>Год от</label><input id="yfrom" inputmode="numeric" placeholder="2015"></div>
+    <div><label>Год до</label><input id="yto" inputmode="numeric" placeholder="2022"></div>
+  </div>
+  <label>Кузов — можно отметить несколько (учитывает Auto.ru)</label>
+  <div class="chips" id="bodies"></div>
+  <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap">
+    <button class="btn" id="go">Подобрать</button>
+    <button class="btn gray" id="save">💾 Сохранить поиск</button>
+    <button class="btn gray" id="reset">Сбросить</button>
+  </div>
+</div>
+
+<div class="card">
+  <h2>02 · ССЫЛКИ НА ОБЪЯВЛЕНИЯ</h2>
+  <div id="links"><div class="empty">Заполните параметры и нажмите «Подобрать».</div></div>
+  <div style="margin-top:12px"><button class="btn" id="all">Открыть все сайты (4)</button></div>
+  <div class="sub">Звёздочка у ссылки добавляет её в избранное (раздел 04).</div>
+</div>
+
+<div class="card">
+  <h2>03 · АВТОТЕКА — ПРОВЕРКА ИСТОРИИ АВТО</h2>
+  <div class="grid2">
+    <div><label>VIN (необязательно)</label><input id="vin" placeholder="XТА12345678901234"></div>
+    <div style="display:flex;align-items:flex-end"><button class="btn green" id="at" style="width:100%">🛡 Проверить историю</button></div>
+  </div>
+  <div class="sub">Открывает Автотеку: пробеги, ДТП, владельцы, залоги, ограничения.</div>
+</div>
+
+<div class="card">
+  <h2>04 · СОХРАНЁННЫЕ ПОИСКИ И ИЗБРАННОЕ</h2>
+  <div id="saved"></div>
+  <div id="fav"></div>
+  <button class="btn gray" id="csv">⬇ Выгрузить избранное в CSV</button>
+</div>
+</main>
+<script>
+var BRANDS=[["Acura", "acura", "acura", [["MDX", "mdx", "mdx"], ["RDX", "rdx", "rdx"], ["TL", "tl", "tl"], ["TSX", "tsx", "tsx"], ["RL", "rl", "rl"], ["ZDX", "zdx", "zdx"], ["ILX", "ilx", "ilx"], ["TLX", "tlx", "tlx"]]], ["Alfa Romeo", "alfa_romeo", "alfa-romeo", [["147", "147", "147"], ["156", "156", "156"], ["159", "159", "159"], ["164", "164", "164"], ["166", "166", "166"], ["4C", "4c", "4c"], ["Giulia", "giulia", "giulia"], ["Stelvio", "stelvio", "stelvio"], ["MiTo", "mito", "mito"], ["GT", "gt", "gt"]]], ["Aston Martin", "aston_martin", "aston-martin", [["DB9", "db9", "db9"], ["DB11", "db11", "db11"], ["DBX", "dbx", "dbx"], ["Vantage", "vantage", "vantage"], ["Rapide", "rapide", "rapide"]]], ["Audi", "audi", "audi", [["80", "80", "80"], ["100", "100", "100"], ["A3", "a3", "a3"], ["A4", "a4", "a4"], ["A5", "a5", "a5"], ["A6", "a6", "a6"], ["A7", "a7", "a7"], ["A8", "a8", "a8"], ["Q3", "q3", "q3"], ["Q5", "q5", "q5"], ["Q7", "q7", "q7"], ["Q8", "q8", "q8"], ["TT", "tt", "tt"], ["R8", "r8", "r8"], ["e-tron", "e_tron", "e-tron"]]], ["BAIC", "baic", "baic", [["X35", "x35", "x35"], ["X55", "x55", "x55"], ["BJ40", "bj40", "bj40"]]], ["Bentley", "bentley", "bentley", [["Continental", "continental", "continental"], ["Bentayga", "bentayga", "bentayga"], ["Flying Spur", "flying_spur", "flying_spur"], ["Mulsanne", "mulsanne", "mulsanne"]]], ["BMW", "bmw", "bmw", [["1 Series", "1_series", "1er"], ["2 Series", "2_series", "2er"], ["3 Series", "3_series", "3er"], ["4 Series", "4_series", "4er"], ["5 Series", "5_series", "5er"], ["6 Series", "6_series", "6er"], ["7 Series", "7_series", "7er"], ["8 Series", "8_series", "8er"], ["X1", "x1", "x1"], ["X2", "x2", "x2"], ["X3", "x3", "x3"], ["X4", "x4", "x4"], ["X5", "x5", "x5"], ["X6", "x6", "x6"], ["X7", "x7", "x7"], ["Z4", "z4", "z4"], ["M2", "m2", "m2"], ["M3", "m3", "m3"], ["M5", "m5", "m5"], ["M8", "m8", "m8"], ["i3", "i3", "i3"], ["iX", "ix", "ix"]]], ["Brilliance", "brilliance", "brilliance", [["V5", "v5", "v5"], ["H530", "h530", "h530"], ["FRV", "frv", "frv"]]], ["Buick", "buick", "buick", [["Enclave", "enclave", "enclave"], ["Encore", "encore", "encore"]]], ["BYD", "byd", "byd", [["Han", "han", "han"], ["Song", "song", "song"], ["Tang", "tang", "tang"], ["Qin", "qin", "qin"], ["Seal", "seal", "seal"]]], ["Cadillac", "cadillac", "cadillac", [["Escalade", "escalade", "escalade"], ["ATS", "ats", "ats"], ["CTS", "cts", "cts"], ["SRX", "srx", "srx"], ["XT4", "xt4", "xt4"], ["XT5", "xt5", "xt5"], ["XT6", "xt6", "xt6"], ["BLS", "bls", "bls"]]], ["Changan", "changan", "changan", [["CS35", "cs35", "cs35"], ["CS55", "cs55", "cs55"], ["CS75", "cs75", "cs75"], ["CS95", "cs95", "cs95"], ["Alsvin", "alsvin", "alsvin"], ["Eado", "eado", "eado"], ["UNI-T", "uni_t", "uni-t"], ["UNI-K", "uni_k", "uni-k"], ["UNI-V", "uni_v", "uni-v"]]], ["Chery", "chery", "chery", [["QQ", "qq", "qq"], ["Amulet", "amulet", "amulet"], ["Bonus", "bonus", "bonus"], ["Very", "very", "very"], ["Arrizo", "arrizo", "arrizo"], ["Tiggo 3", "tiggo_3", "tiggo_3"], ["Tiggo 4", "tiggo_4", "tiggo_4"], ["Tiggo 5", "tiggo_5", "tiggo_5"], ["Tiggo 7", "tiggo_7", "tiggo_7"], ["Tiggo 8", "tiggo_8", "tiggo_8"], ["Eastar", "eastar", "eastar"], ["Fora", "fora", "fora"], ["M11", "m11", "m11"], ["Beat", "beat", "beat"]]], ["Chevrolet", "chevrolet", "chevrolet", [["Aveo", "aveo", "aveo"], ["Cruze", "cruze", "cruze"], ["Lacetti", "lacetti", "lacetti"], ["Niva", "niva", "niva"], ["Captiva", "captiva", "captiva"], ["Cobalt", "cobalt", "cobalt"], ["Camaro", "camaro", "camaro"], ["Tahoe", "tahoe", "tahoe"], ["Trailblazer", "trailblazer", "trailblazer"], ["Orlando", "orlando", "orlando"], ["Blazer", "blazer", "blazer"], ["Spark", "spark", "spark"], ["Epica", "epica", "epica"], ["Rezzo", "rezzo", "rezzo"], ["Lanos", "lanos", "lanos"]]], ["Chrysler", "chrysler", "chrysler", [["300C", "300c", "300c"], ["PT Cruiser", "pt_cruiser", "pt_cruiser"], ["Sebring", "sebring", "sebring"], ["Voyager", "voyager", "voyager"], ["Pacifica", "pacifica", "pacifica"], ["Concorde", "concorde", "concorde"]]], ["Citroen", "citroen", "citroen", [["C1", "c1", "c1"], ["C2", "c2", "c2"], ["C3", "c3", "c3"], ["C4", "c4", "c4"], ["C5", "c5", "c5"], ["C-Elysee", "c_elysee", "c-elysee"], ["Berlingo", "berlingo", "berlingo"], ["Jumper", "jumper", "jumper"], ["Jumpy", "jumpy", "jumpy"], ["Xsara", "xsara", "xsara"], ["Saxo", "saxo", "saxo"], ["Grand C4 Picasso", "grand_c4_picasso", "grand_c4_picasso"], ["C4 Aircross", "c4_aircross", "c4_aircross"], ["C-Crosser", "c_crosser", "c-crosser"]]], ["Daewoo", "daewoo", "daewoo", [["Nexia", "nexia", "nexia"], ["Matiz", "matiz", "matiz"], ["Sens", "sens", "sens"], ["Gentra", "gentra", "gentra"], ["Lanos", "lanos", "lanos"], ["Nubira", "nubira", "nubira"], ["Leganza", "leganza", "leganza"], ["Espero", "espero", "espero"]]], ["Datsun", "datsun", "datsun", [["on-DO", "on_do", "on-do"], ["mi-DO", "mi_do", "mi-do"]]], ["Dodge", "dodge", "dodge", [["Charger", "charger", "charger"], ["Challenger", "challenger", "challenger"], ["Durango", "durango", "durango"], ["Caravan", "caravan", "caravan"], ["Caliber", "caliber", "caliber"], ["Nitro", "nitro", "nitro"], ["Ram", "ram", "ram"], ["Journey", "journey", "journey"]]], ["Dongfeng", "dfm", "dfm", [["AX7", "ax7", "ax7"], ["H30", "h30", "h30"]]], ["DS", "ds", "ds", [["DS3", "ds3", "ds3"], ["DS4", "ds4", "ds4"], ["DS5", "ds5", "ds5"], ["DS7", "ds7", "ds7"]]], ["Exeed", "exeed", "exeed", [["TXL", "txl", "txl"], ["VX", "vx", "vx"], ["LX", "lx", "lx"], ["RX", "rx", "rx"], ["TX", "tx", "tx"]]], ["FAW", "faw", "faw", [["Besturn B50", "besturn_b50", "besturn_b50"]]], ["Ferrari", "ferrari", "ferrari", [["458", "458", "458"], ["488", "488", "488"], ["F8", "f8", "f8"], ["Roma", "roma", "roma"]]], ["Fiat", "fiat", "fiat", [["Punto", "punto", "punto"], ["Grande Punto", "grande_punto", "grande_punto"], ["Doblo", "doblo", "doblo"], ["Panda", "panda", "panda"], ["500", "500", "500"], ["Albea", "albea", "albea"], ["Linea", "linea", "linea"], ["Ducato", "ducato", "ducato"], ["Sedici", "sedici", "sedici"], ["Freemont", "freemont", "freemont"], ["Palio", "palio", "palio"], ["Siena", "siena", "siena"]]], ["Ford", "ford", "ford", [["Focus", "focus", "focus"], ["Fiesta", "fiesta", "fiesta"], ["Mondeo", "mondeo", "mondeo"], ["Kuga", "kuga", "kuga"], ["Escape", "escape", "escape"], ["Explorer", "explorer", "explorer"], ["Fusion", "fusion", "fusion"], ["Mustang", "mustang", "mustang"], ["EcoSport", "ecosport", "ecosport"], ["Galaxy", "galaxy", "galaxy"], ["S-Max", "s_max", "s-max"], ["Edge", "edge", "edge"], ["Ranger", "ranger", "ranger"], ["Transit", "transit", "transit"], ["C-MAX", "c_max", "c-max"], ["Puma", "puma", "puma"], ["F-150", "f_150", "f-150"]]], ["GAZ", "gaz", "gaz", [["2410", "2410", "2410"], ["3102", "3102", "3102"], ["3110", "3110", "3110"], ["31105", "31105", "31105"], ["Gazelle", "gazelle", "gazelle"], ["Sobol", "sobol", "sobol"], ["Volga", "volga", "volga"], ["Next", "next", "next"]]], ["Geely", "geely", "geely", [["Coolray", "coolray", "coolray"], ["Atlas", "atlas", "atlas"], ["Atlas Pro", "atlas_pro", "atlas_pro"], ["Tugella", "tugella", "tugella"], ["Emgrand", "emgrand", "emgrand"], ["Emgrand X", "emgrand_x", "emgrand_x"], ["MK", "mk", "mk"], ["GC6", "gc6", "gc6"], ["GC7", "gc7", "gc7"], ["Preface", "preface", "preface"], ["Okavango", "okavango", "okavango"], ["Monjaro", "monjaro", "monjaro"]]], ["Genesis", "genesis", "genesis", [["G70", "g70", "g70"], ["G80", "g80", "g80"], ["G90", "g90", "g90"], ["GV70", "gv70", "gv70"], ["GV80", "gv80", "gv80"]]], ["Great Wall", "great_wall", "great-wall", [["Hover", "hover", "hover"], ["Wingle", "wingle", "wingle"], ["Deer", "deer", "deer"], ["Sailor", "sailor", "sailor"], ["Safe", "safe", "safe"]]], ["Haval", "haval", "haval", [["Jolion", "jolion", "jolion"], ["Dargo", "dargo", "dargo"], ["Dargo X", "dargo_x", "dargo_x"], ["F7", "f7", "f7"], ["F7x", "f7x", "f7x"], ["H2", "h2", "h2"], ["H3", "h3", "h3"], ["H5", "h5", "h5"], ["H6", "h6", "h6"], ["H6 GT", "h6_gt", "h6_gt"], ["H9", "h9", "h9"]]], ["Honda", "honda", "honda", [["Civic", "civic", "civic"], ["CR-V", "cr_v", "cr-v"], ["Accord", "accord", "accord"], ["Fit", "fit", "fit"], ["Jazz", "jazz", "jazz"], ["Pilot", "pilot", "pilot"], ["HR-V", "hr_v", "hr-v"], ["Stream", "stream", "stream"], ["Insight", "insight", "insight"], ["Crosstour", "crosstour", "crosstour"], ["Freed", "freed", "freed"]]], ["Hummer", "hummer", "hummer", [["H1", "h1", "h1"], ["H2", "h2", "h2"], ["H3", "h3", "h3"]]], ["Hyundai", "hyundai", "hyundai", [["Solaris", "solaris", "solaris"], ["Creta", "creta", "creta"], ["Tucson", "tucson", "tucson"], ["Santa Fe", "santa_fe", "santa_fe"], ["Elantra", "elantra", "elantra"], ["Accent", "accent", "accent"], ["Sonata", "sonata", "sonata"], ["i30", "i30", "i30"], ["ix35", "ix35", "ix35"], ["Getz", "getz", "getz"], ["Coupe", "coupe", "coupe"], ["Matrix", "matrix", "matrix"], ["Starex", "starex", "starex"], ["Porter", "porter", "porter"], ["H-1", "h_1", "h-1"], ["Kona", "kona", "kona"], ["Ioniq", "ioniq", "ioniq"]]], ["Infiniti", "infiniti", "infiniti", [["QX56", "qx56", "qx56"], ["QX80", "qx80", "qx80"], ["QX60", "qx60", "qx60"], ["QX4", "qx4", "qx4"], ["Q50", "q50", "q50"], ["Q60", "q60", "q60"], ["EX", "ex", "ex"], ["FX", "fx", "fx"], ["G", "g", "g"], ["M", "m", "m"]]], ["Isuzu", "isuzu", "isuzu", [["D-Max", "d_max", "d-max"]]], ["Jaguar", "jaguar", "jaguar", [["XF", "xf", "xf"], ["XJ", "xj", "xj"], ["XE", "xe", "xe"], ["S-Type", "s_type", "s-type"], ["F-Pace", "f_pace", "f-pace"], ["E-Pace", "e_pace", "e-pace"], ["I-Pace", "i_pace", "i-pace"], ["X-Type", "x_type", "x-type"]]], ["Jaecoo", "jaecoo", "jaecoo", [["J7", "j7", "j7"], ["J8", "j8", "j8"]]], ["Jeep", "jeep", "jeep", [["Wrangler", "wrangler", "wrangler"], ["Grand Cherokee", "grand_cherokee", "grand_cherokee"], ["Cherokee", "cherokee", "cherokee"], ["Compass", "compass", "compass"], ["Renegade", "renegade", "renegade"], ["Patriot", "patriot", "patriot"], ["Liberty", "liberty", "liberty"]]], ["JMC", "jmc", "jmc", [["Vigus", "vigus", "vigus"]]], ["Kaiyi", "kaiyi", "kaiyi", [["X3", "x3", "x3"], ["E5", "e5", "e5"]]], ["Kia", "kia", "kia", [["Rio", "rio", "rio"], ["Ceed", "ceed", "ceed"], ["Sportage", "sportage", "sportage"], ["Sorento", "sorento", "sorento"], ["Picanto", "picanto", "picanto"], ["Optima", "optima", "optima"], ["K5", "k5", "k5"], ["Stinger", "stinger", "stinger"], ["Seltos", "seltos", "seltos"], ["Soul", "soul", "soul"], ["Mohave", "mohave", "mohave"], ["Carnival", "carnival", "carnival"], ["Cerato", "cerato", "cerato"], ["Venga", "venga", "venga"], ["ProCeed", "pro_ceed", "pro_ceed"]]], ["Lada", "vaz", "lada", [["Granta", "granta", "granta"], ["Vesta", "vesta", "vesta"], ["Priora", "priora", "priora"], ["Kalina", "kalina", "kalina"], ["Niva", "niva", "niva"], ["Largus", "largus", "largus"], ["XRAY", "xray", "xray"], ["2107", "2107", "2107"], ["2114", "2114", "2114"], ["2106", "2106", "2106"], ["2110", "2110", "2110"], ["2109", "2109", "2109"], ["Samara", "samara", "samara"]]], ["Lamborghini", "lamborghini", "lamborghini", [["Gallardo", "gallardo", "gallardo"], ["Huracan", "huracan", "huracan"], ["Urus", "urus", "urus"], ["Aventador", "aventador", "aventador"]]], ["Land Rover", "land_rover", "land-rover", [["Range Rover", "range_rover", "range_rover"], ["Range Rover Sport", "range_rover_sport", "range_rover_sport"], ["Range Rover Evoque", "range_rover_evoque", "range_rover_evoque"], ["Range Rover Velar", "range_rover_velar", "range_rover_velar"], ["Discovery", "discovery", "discovery"], ["Discovery Sport", "discovery_sport", "discovery_sport"], ["Defender", "defender", "defender"], ["Freelander", "freelander", "freelander"]]], ["Lexus", "lexus", "lexus", [["RX", "rx", "rx"], ["ES", "es", "es"], ["NX", "nx", "nx"], ["LX", "lx", "lx"], ["GS", "gs", "gs"], ["IS", "is", "is"], ["LS", "ls", "ls"], ["GX", "gx", "gx"], ["UX", "ux", "ux"], ["CT", "ct", "ct"]]], ["Lifan", "lifan", "lifan", [["Solano", "solano", "solano"], ["X60", "x60", "x60"], ["X50", "x50", "x50"], ["Myway", "myway", "myway"], ["Smily", "smily", "smily"], ["Cebrium", "cebrium", "cebrium"]]], ["Li Xiang", "lixiang", "lixiang", [["One", "one", "one"], ["L9", "l9", "l9"], ["L8", "l8", "l8"], ["L7", "l7", "l7"], ["L6", "l6", "l6"], ["Mega", "mega", "mega"]]], ["Lincoln", "lincoln", "lincoln", [["Navigator", "navigator", "navigator"], ["Aviator", "aviator", "aviator"]]], ["Maserati", "maserati", "maserati", [["Ghibli", "ghibli", "ghibli"], ["Levante", "levante", "levante"], ["Quattroporte", "quattroporte", "quattroporte"], ["GranTurismo", "granturismo", "granturismo"], ["Grecale", "grecale", "grecale"]]], ["Mazda", "mazda", "mazda", [["2", "2", "2"], ["3", "3", "3"], ["5", "5", "5"], ["6", "6", "6"], ["323", "323", "323"], ["626", "626", "626"], ["CX-3", "cx_3", "cx-3"], ["CX-5", "cx_5", "cx-5"], ["CX-9", "cx_9", "cx-9"], ["CX-30", "cx_30", "cx-30"], ["MX-5", "mx_5", "mx-5"], ["Demio", "demio", "demio"], ["Atenza", "atenza", "atenza"], ["MPV", "mpv", "mpv"], ["RX-8", "rx_8", "rx-8"]]], ["Mercedes-Benz", "mercedes", "mercedes-benz", [["A-Class", "a_klasse", "a-class"], ["B-Class", "b_klasse", "b-class"], ["C-Class", "c_klasse", "c-class"], ["E-Class", "e_klasse", "e-class"], ["S-Class", "s_klasse", "s-class"], ["G-Class", "g_klasse", "g-class"], ["CLS", "cls", "cls"], ["CLA", "cla", "cla"], ["GLA", "gla", "gla"], ["GLC", "glc", "glc"], ["GLE", "gle", "gle"], ["GLS", "gls", "gls"], ["GL", "gl", "gl"], ["ML", "ml", "ml"], ["R-Class", "r_klasse", "r-class"], ["V-Class", "v_klasse", "v-class"], ["Vito", "vito", "vito"], ["Sprinter", "sprinter", "sprinter"], ["SL", "sl", "sl"], ["SLK", "slk", "slk"]]], ["MG", "mg", "mg", [["ZS", "zs", "zs"], ["HS", "hs", "hs"], ["5", "5", "5"]]], ["Mini", "mini", "mini", [["Cooper", "cooper", "cooper"], ["Countryman", "countryman", "countryman"], ["Clubman", "clubman", "clubman"], ["Hatch", "hatch", "hatch"], ["Paceman", "paceman", "paceman"]]], ["Mitsubishi", "mitsubishi", "mitsubishi", [["Lancer", "lancer", "lancer"], ["Lancer X", "lancer_x", "lancer_x"], ["Outlander", "outlander", "outlander"], ["Outlander XL", "outlander_xl", "outlander_xl"], ["Pajero", "pajero", "pajero"], ["Pajero Sport", "pajero_sport", "pajero_sport"], ["ASX", "asx", "asx"], ["Eclipse Cross", "eclipse_cross", "eclipse_cross"], ["L200", "l200", "l200"], ["Galant", "galant", "galant"], ["Grandis", "grandis", "grandis"], ["Colt", "colt", "colt"], ["Mirage", "mirage", "mirage"], ["Space Star", "space_star", "space_star"]]], ["Moskvich", "moskvich", "moskvich", [["Moskvich 3", "moskvich_3", "moskvich_3"], ["2141", "2141", "2141"], ["2140", "2140", "2140"]]], ["Nissan", "nissan", "nissan", [["Almera", "almera", "almera"], ["Qashqai", "qashqai", "qashqai"], ["X-Trail", "x_trail", "x-trail"], ["Juke", "juke", "juke"], ["Murano", "murano", "murano"], ["Pathfinder", "pathfinder", "pathfinder"], ["Patrol", "patrol", "patrol"], ["Note", "note", "note"], ["Tiida", "tiida", "tiida"], ["Teana", "teana", "teana"], ["Micra", "micra", "micra"], ["Terrano", "terrano", "terrano"], ["Primera", "primera", "primera"], ["Maxima", "maxima", "maxima"], ["Skyline", "skyline", "skyline"], ["Cube", "cube", "cube"]]], ["Omoda", "omoda", "omoda", [["C5", "c5", "c5"]]], ["Opel", "opel", "opel", [["Astra", "astra", "astra"], ["Vectra", "vectra", "vectra"], ["Insignia", "insignia", "insignia"], ["Mokka", "mokka", "mokka"], ["Antara", "antara", "antara"], ["Corsa", "corsa", "corsa"], ["Zafira", "zafira", "zafira"], ["Meriva", "meriva", "meriva"], ["Omega", "omega", "omega"], ["Kadett", "kadett", "kadett"], ["Combo", "combo", "combo"], ["Frontera", "frontera", "frontera"], ["Calibra", "calibra", "calibra"], ["Tigra", "tigra", "tigra"]]], ["Peugeot", "peugeot", "peugeot", [["206", "206", "206"], ["207", "207", "207"], ["208", "208", "208"], ["306", "306", "306"], ["307", "307", "307"], ["308", "308", "308"], ["3008", "3008", "3008"], ["406", "406", "406"], ["407", "407", "407"], ["408", "408", "408"], ["508", "508", "508"], ["2008", "2008", "2008"], ["5008", "5008", "5008"], ["Partner", "partner", "partner"], ["Boxer", "boxer", "boxer"], ["Expert", "expert", "expert"]]], ["Pontiac", "pontiac", "pontiac", [["Vibe", "vibe", "vibe"], ["Grand Prix", "grand_prix", "grand_prix"], ["Firebird", "firebird", "firebird"]]], ["Porsche", "porsche", "porsche", [["911", "911", "911"], ["Cayenne", "cayenne", "cayenne"], ["Macan", "macan", "macan"], ["Panamera", "panamera", "panamera"], ["Cayman", "cayman", "cayman"], ["Boxster", "boxster", "boxster"], ["Taycan", "taycan", "taycan"]]], ["Ravon", "ravon", "ravon", [["R2", "r2", "r2"], ["R4", "r4", "r4"], ["Gentra", "gentra", "gentra"]]], ["Renault", "renault", "renault", [["Logan", "logan", "logan"], ["Sandero", "sandero", "sandero"], ["Sandero Stepway", "sandero_stepway", "sandero_stepway"], ["Duster", "duster", "duster"], ["Kaptur", "kaptur", "kaptur"], ["Arkana", "arkana", "arkana"], ["Clio", "clio", "clio"], ["Megane", "megane", "megane"], ["Fluence", "fluence", "fluence"], ["Symbol", "symbol", "symbol"], ["Kangoo", "kangoo", "kangoo"], ["Scenic", "scenic", "scenic"], ["Espace", "espace", "espace"], ["Laguna", "laguna", "laguna"], ["Talisman", "talisman", "talisman"], ["Latitude", "latitude", "latitude"], ["Master", "master", "master"], ["Koleos", "koleos", "koleos"]]], ["Rolls-Royce", "rolls_royce", "rolls-royce", [["Ghost", "ghost", "ghost"], ["Phantom", "phantom", "phantom"], ["Wraith", "wraith", "wraith"], ["Cullinan", "cullinan", "cullinan"], ["Dawn", "dawn", "dawn"]]], ["Saab", "saab", "saab", [["9-3", "9_3", "9-3"], ["9-5", "9_5", "9-5"], ["900", "900", "900"], ["9000", "9000", "9000"]]], ["Seat", "seat", "seat", [["Ibiza", "ibiza", "ibiza"], ["Leon", "leon", "leon"], ["Toledo", "toledo", "toledo"], ["Cordoba", "cordoba", "cordoba"], ["Alhambra", "alhambra", "alhambra"], ["Altea", "altea", "altea"], ["Arosa", "arosa", "arosa"], ["Exeo", "exeo", "exeo"]]], ["Skoda", "skoda", "skoda", [["Octavia", "octavia", "octavia"], ["Rapid", "rapid", "rapid"], ["Superb", "superb", "superb"], ["Fabia", "fabia", "fabia"], ["Yeti", "yeti", "yeti"], ["Kodiaq", "kodiaq", "kodiaq"], ["Karoq", "karoq", "karoq"], ["Kamiq", "kamiq", "kamiq"], ["Scala", "scala", "scala"], ["Roomster", "roomster", "roomster"]]], ["Smart", "smart", "smart", [["Fortwo", "fortwo", "fortwo"], ["Forfour", "forfour", "forfour"], ["Roadster", "roadster", "roadster"]]], ["SsangYong", "ssangyong", "ssang_yong", [["Actyon", "actyon", "actyon"], ["Actyon Sports", "actyon_sports", "actyon_sports"], ["Kyron", "kyron", "kyron"], ["Rexton", "rexton", "rexton"], ["Tivoli", "tivoli", "tivoli"], ["Korando", "korando", "korando"]]], ["Subaru", "subaru", "subaru", [["Impreza", "impreza", "impreza"], ["Forester", "forester", "forester"], ["Outback", "outback", "outback"], ["Legacy", "legacy", "legacy"], ["XV", "xv", "xv"], ["BRZ", "brz", "brz"], ["WRX", "wrx", "wrx"], ["Tribeca", "tribeca", "tribeca"], ["Justy", "justy", "justy"]]], ["Suzuki", "suzuki", "suzuki", [["Swift", "swift", "swift"], ["Grand Vitara", "grand_vitara", "grand_vitara"], ["SX4", "sx4", "sx4"], ["Vitara", "vitara", "vitara"], ["Jimny", "jimny", "jimny"], ["Liana", "liana", "liana"], ["Baleno", "baleno", "baleno"], ["Ertiga", "ertiga", "ertiga"], ["Ciaz", "ciaz", "ciaz"], ["Ignis", "ignis", "ignis"], ["Kizashi", "kizashi", "kizashi"], ["Splash", "splash", "splash"]]], ["Tesla", "tesla", "tesla", [["Model 3", "model_3", "model_3"], ["Model S", "model_s", "model_s"], ["Model X", "model_x", "model_x"], ["Model Y", "model_y", "model_y"]]], ["Toyota", "toyota", "toyota", [["Camry", "camry", "camry"], ["Corolla", "corolla", "corolla"], ["RAV4", "rav_4", "rav4"], ["Land Cruiser", "land_cruiser", "land_cruiser"], ["Land Cruiser Prado", "land_cruiser_prado", "land_cruiser_prado"], ["Auris", "auris", "auris"], ["Avensis", "avensis", "avensis"], ["Yaris", "yaris", "yaris"], ["Prius", "prius", "prius"], ["C-HR", "c_hr", "c-hr"], ["Highlander", "highlander", "highlander"], ["4Runner", "4runner", "4runner"], ["Hilux", "hilux", "hilux"], ["Alphard", "alphard", "alphard"], ["Sienna", "sienna", "sienna"], ["Mark II", "mark_ii", "mark_ii"], ["Chaser", "chaser", "chaser"], ["Cresta", "cresta", "cresta"], ["Carina", "carina", "carina"], ["Allion", "allion", "allion"], ["Premio", "premio", "premio"], ["Vitz", "vitz", "vitz"], ["Wish", "wish", "wish"], ["Verso", "verso", "verso"], ["FJ Cruiser", "fj_cruiser", "fj_cruiser"], ["Supra", "supra", "supra"], ["Celica", "celica", "celica"]]], ["UAZ", "uaz", "uaz", [["Patriot", "patriot", "patriot"], ["Hunter", "hunter", "hunter"], ["Pickup", "pickup", "pickup"], ["3151", "3151", "3151"], ["469", "469", "469"]]], ["Volkswagen", "volkswagen", "volkswagen", [["Polo", "polo", "polo"], ["Passat", "passat", "passat"], ["Passat CC", "passat_cc", "passat_cc"], ["Golf", "golf", "golf"], ["Tiguan", "tiguan", "tiguan"], ["Touareg", "touareg", "touareg"], ["Jetta", "jetta", "jetta"], ["Caddy", "caddy", "caddy"], ["Teramont", "teramont", "teramont"], ["T-Roc", "t_roc", "t-roc"], ["Arteon", "arteon", "arteon"], ["Beetle", "beetle", "beetle"], ["Touran", "touran", "touran"], ["Sharan", "sharan", "sharan"], ["Crafter", "crafter", "crafter"], ["Vento", "vento", "vento"], ["Bora", "bora", "bora"], ["Scirocco", "scirocco", "scirocco"], ["Amarok", "amarok", "amarok"], ["Transporter", "transporter", "transporter"], ["Multivan", "multivan", "multivan"]]], ["Volvo", "volvo", "volvo", [["C70", "c70", "c70"], ["S40", "s40", "s40"], ["S60", "s60", "s60"], ["S80", "s80", "s80"], ["S90", "s90", "s90"], ["V40", "v40", "v40"], ["V50", "v50", "v50"], ["V60", "v60", "v60"], ["V70", "v70", "v70"], ["V90", "v90", "v90"], ["XC40", "xc40", "xc40"], ["XC60", "xc60", "xc60"], ["XC70", "xc70", "xc70"], ["XC90", "xc90", "xc90"], ["940", "940", "940"], ["960", "960", "960"]]], ["Vortex", "vortex", "vortex", [["Tingo", "tingo", "tingo"], ["Estina", "estina", "estina"]]], ["ZAZ", "zaz", "zaz", [["Lanos", "lanos", "lanos"], ["Sens", "sens", "sens"], ["Slavuta", "slavuta", "slavuta"], ["Tavria", "tavria", "tavria"]]]];
+var CITIES=[["Санкт-Петербург", "sankt-peterburg", "spb", "sankt-peterburg", "санкт-петербург"], ["Москва", "moskva", "moscow", "moskva", "москва"], ["Екатеринбург", "ekaterinburg", "ekaterinburg", "ekaterinburg", "екатеринбург"], ["Новосибирск", "novosibirsk", "novosibirsk", "novosibirsk", "новосибирск"], ["Казань", "kazan", "kazan", "kazan", "казань"], ["Красноярск", "krasnoyarsk", "krasnoyarsk", "krasnoyarsk", "красноярск"], ["Челябинск", "chelyabinsk", "chelyabinsk", "chelyabinsk", "челябинск"], ["Самара", "samara", "samara", "samara", "самара"], ["Уфа", "ufa", "ufa", "ufa", "уфа"], ["Ростов-на-Дону", "rostov-na-donu", "rostov-na-donu", "rostov-na-donu", "ростов-на-дону"], ["Нижний Новгород", "nizhny_novgorod", "nizhny_novgorod", "nizhny_novgorod", "нижний-новгород"], ["Воронеж", "voronezh", "voronezh", "voronezh", "воронеж"], ["Краснодар", "krasnodar", "krasnodar", "krasnodar", "краснодар"], ["Тюмень", "tyumen", "tyumen", "tyumen", "тюмень"], ["Владивосток", "vladivostok", "vladivostok", "vladivostok", "владивосток"]];
+var BODIES=[["Седан", "sedan"], ["Хэтчбек", "hatchback"], ["Лифтбек", "liftback"], ["Универсал", "wagon"], ["Кроссовер / внедорожник", "crossover"], ["Купе", "coupe"], ["Кабриолет", "cabriolet"], ["Пикап", "pickup"], ["Минивэн", "minivan"]];
+function $(x){return document.getElementById(x)}
+function enc(s){return encodeURIComponent(s)}
+function cityIdx(name){for(var i=0;i<CITIES.length;i++)if(CITIES[i][0]===name)return CITIES[i];return null}
+function brandIdx(name){for(var i=0;i<BRANDS.length;i++)if(BRANDS[i][0]===name)return BRANDS[i];return null}
+function buildForm(){
+  var bs=$('brand'),ds=$('cities');
+  BRANDS.forEach(function(b){var o=document.createElement('option');o.textContent=b[0];bs.appendChild(o)});
+  CITIES.forEach(function(c){var o=document.createElement('option');o.value=c[0];ds.appendChild(o)});
+  BODIES.forEach(function(b){var d=document.createElement('div');d.className='chip';d.textContent=b[0];d.dataset.v=b[1];
+    d.onclick=function(){d.classList.toggle('on')};$('bodies').appendChild(d)});
+  $('brand').onchange=function(){
+    var b=brandIdx($('brand').value),ms=$('model');ms.innerHTML='';
+    if(!b){ms.disabled=true;var o=document.createElement('option');o.value='';o.textContent='— сначала выберите марку —';ms.appendChild(o);return}
+    ms.disabled=false;var any=document.createElement('option');any.value='';any.textContent='— любая модель —';ms.appendChild(any);
+    b[3].forEach(function(m){var o=document.createElement('option');o.value=m[0];o.textContent=m[0];ms.appendChild(o)});
+    saveForm();
+  };
+  ['brand','model','city','pmin','pmax','yfrom','yto','km'].forEach(function(id){$(id).addEventListener('change',saveForm)});
+  $('go').onclick=function(){render()};
+  $('all').onclick=function(){links().forEach(function(l){window.open(l[1],'_blank')})};
+  $('save').onclick=function(){var s=SS(),f=form();if(!f.brand&&!f.city&&!f.pmin&&!f.pmax&&!f.yfrom&&!f.yto)return;s.unshift(f);save('pf_saved',s.slice(0,20));renderSaved()};
+  $('reset').onclick=function(){['brand','model','city','pmin','pmax','yfrom','yto','km','vin'].forEach(function(id){$(id).value=''});
+    document.querySelectorAll('.chip.on').forEach(function(c){c.classList.remove('on')});
+    $('brand').onchange();render()};
+  $('at').onclick=function(){window.open('https://autoteka.ru','_blank')};
+  $('csv').onclick=csv;
+  load('pf_form',apply);
+  renderSaved();renderFav();
+}
+function form(){
+  var o={brand:$('brand').value,model:$('model').value,city:$('city').value,pmin:$('pmin').value,pmax:$('pmax').value,yfrom:$('yfrom').value,yto:$('yto').value,km:$('km').value};
+  o.body=[];document.querySelectorAll('.chip.on').forEach(function(c){o.body.push(c.dataset.v)});return o;
+}
+function apply(f){if(!f)return;['brand','city','pmin','pmax','yfrom','yto','km'].forEach(function(id){if(f[id])$(id).value=f[id]});
+  if(f.brand){$('brand').onchange();if(f.model)$('model').value=f.model}
+  if(f.body)f.body.forEach(function(v){document.querySelectorAll('.chip').forEach(function(c){if(c.dataset.v===v)c.classList.add('on')})});
+}
+function saveForm(){save('pf_form',form())}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function load(k,cb){try{cb(JSON.parse(localStorage.getItem(k)))}catch(e){}}
+function SS(){try{return JSON.parse(localStorage.getItem('pf_saved'))||[]}catch(e){return[]}}
+function FAV(){try{return JSON.parse(localStorage.getItem('pf_fav'))||[]}catch(e){return[]}}
+function opt(){var o={pmin:$('pmin').value.replace(/\D/g,''),pmax:$('pmax').value.replace(/\D/g,''),yfrom:$('yfrom').value.replace(/\D/g,''),yto:$('yto').value.replace(/\D/g,''),km:$('km').value.replace(/\D/g,''),body:[]};
+  document.querySelectorAll('.chip.on').forEach(function(c){o.body.push(c.dataset.v)});return o}
+function links(){
+  var f=form(),o=opt(),c=cityIdx(f.city),b=brandIdx(f.brand);
+  var m=null;if(b&&f.model)for(var i=0;i<b[3].length;i++)if(b[3][i][0]===f.model)m=b[3][i];
+  var q=[],qd=[],qv=[];
+  if(o.pmin){q.push('price_from='+o.pmin);qd.push('minprice='+o.pmin);qv.push('pmin='+o.pmin)}
+  if(o.pmax){q.push('price_to='+o.pmax);qd.push('maxprice='+o.pmax);qv.push('pmax='+o.pmax)}
+  if(o.yfrom){q.push('year_from='+o.yfrom);qd.push('minyear='+o.yfrom)}
+  if(o.yto){q.push('year_to='+o.yto);qd.push('maxyear='+o.yto)}
+  if(o.km){q.push('km_age_to='+o.km);qd.push('maxmileage='+o.km)}
+  if(o.body.length)q.push('type='+o.body.join(','));
+  var search=[b?b[0]:'',m?m[0]:''].join(' ').trim();
+  var u1='https://auto.ru/'+(c?c[1]+'/':'')+'cars/'+(b?b[1]:'all')+'/'+(m?m[1]+'/':'')+'used/';if(q.length)u1+='?'+q.join('&');
+  var u2='https://auto.drom.ru/'+(c?c[2]+'/':'')+(b?b[2]:'all')+'/'+(m?m[2]+'/':'');if(qd.length)u2+='?'+qd.join('&');
+  var u3='https://www.avito.ru/'+(c?c[3]:'all')+'/avtomobili?cd=1';if(search)u3+='&q='+enc(search);if(qv.length)u3+='&'+qv.join('&');
+  var u4='https://youla.ru/'+(c?c[4]:'all')+'/автомобили';if(search)u4+='?searchTerms='+enc(search);
+  return [['Auto.ru',u1],['Drom',u2],['Авито',u3],['Юла',u4]];
+}
+function render(){
+  var L=links(),h='';
+  L.forEach(function(l,i){h+='<div class="linkrow"><a href="'+l[1]+'" target="_blank">'+l[0]+'</a><button class="star'+(isFav(l)?' on':'')+'" data-i="'+i+'" title="В избранное">★</button></div>'});
+  $('links').innerHTML=h;
+  document.querySelectorAll('.star').forEach(function(s){s.onclick=function(){
+    var l=links()[s.dataset.i],f=FAV();
+    for(var j=0;j<f.length;j++)if(f[j][1]===l[1]){f.splice(j,1);save('pf_fav',f);render();renderFav();return}
+    f.unshift([l[0],l[1]]);save('pf_fav',f.slice(0,100));s.classList.add('on');renderFav()}});
+}
+function isFav(l){var f=FAV();for(var i=0;i<f.length;i++)if(f[i][1]===l[1])return true;return false}
+function renderSaved(){
+  var s=SS(),h=s.length?'':'<div class="empty">Пока нет сохранённых поисков.</div>';
+  s.forEach(function(x,i){var t=[x.brand,x.model,x.city,x.pmin?'от '+x.pmin:''].filter(Boolean).join(' · ');
+    h+='<div class="item"><span>'+t+'</span><button class="mini" data-r="'+i+'">Открыть</button><button class="mini" data-d="'+i+'">✕</button></div>'});
+  $('saved').innerHTML=h;
+  document.querySelectorAll('[data-r]').forEach(function(b){b.onclick=function(){apply(SS()[b.dataset.r]);render()}});
+  document.querySelectorAll('[data-d]').forEach(function(b){b.onclick=function(){var s=SS();s.splice(b.dataset.d,1);save('pf_saved',s);renderSaved()}});
+}
+function renderFav(){
+  var f=FAV(),h='<label>Избранное ('+f.length+')</label>';
+  h+=f.length?'':'<div class="empty">Пусто.</div>';
+  f.forEach(function(x,i){h+='<div class="item"><span>'+x[0]+'</span><a href="'+x[1]+'" target="_blank">'+x[1]+'</a><button class="mini" data-f="'+i+'">✕</button></div>'});
+  $('fav').innerHTML=h;
+  document.querySelectorAll('[data-f]').forEach(function(b){b.onclick=function(){var f=FAV();f.splice(b.dataset.f,1);save('pf_fav',f);renderFav();render()}});
+}
+function csv(){
+  var f=FAV(),rows=[['Площадка','Ссылка']].concat(f);
+  var s=rows.map(function(r){return r.map(function(x){return '"'+String(x).replace(/"/g,'""')+'"'}).join(';')}).join('\r\n');
+  var a=document.createElement('a');a.href='data:text/csv;charset=utf-8,'+enc('\ufeff'+s);a.download='izbrannoe.csv';a.click();
+}
+buildForm();
+</script>
+</body>
+</html>
