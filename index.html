@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Подбор авто</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#1a6b4a">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Arial, Helvetica, sans-serif; background: #f2f5f3; }
+  header { background: #1a6b4a; color: #fff; padding: 14px 20px; display: flex; align-items: center; gap: 10px; }
+  header h1 { font-size: 20px; }
+  header .logo { width: 28px; height: 28px; flex: none; }
+  main { max-width: 760px; margin: 0 auto; padding: 16px; }
+  .card { background: #fff; border: 1px solid #e3e9e5; border-radius: 14px; padding: 18px; margin-bottom: 16px; }
+  .card h2 { font-size: 12px; letter-spacing: .08em; color: #6d8f7f; margin-bottom: 12px; }
+  label { display: block; font-size: 13px; color: #555; margin: 10px 0 4px; }
+  input, select { width: 100%; padding: 10px; font-size: 16px; border: 1px solid #cfd8d3; border-radius: 8px; background: #fff; }
+  select:disabled { background: #f2f5f3; color: #999; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { padding: 8px 14px; border: 1px solid #cfd8d3; border-radius: 20px; font-size: 14px; cursor: pointer; user-select: none; background: #fff; }
+  .chip.on { background: #1a6b4a; border-color: #1a6b4a; color: #fff; }
+  .bigbtn { display: block; width: 100%; margin-top: 14px; padding: 14px; border: 0; border-radius: 10px; background: #1a6b4a; color: #fff; font-size: 16px; font-weight: bold; cursor: pointer; text-decoration: none; text-align: center; }
+  .site { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid #e3e9e5; border-radius: 10px; margin-bottom: 8px; background: #fff; }
+  .site .dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+  .site .name { font-weight: bold; font-size: 15px; }
+  .site .dom { color: #777; font-size: 12px; }
+  .site a.open { margin-left: auto; padding: 7px 16px; border: 1px solid #cfd8d3; border-radius: 8px; text-decoration: none; color: #1a3d2e; font-size: 14px; white-space: nowrap; }
+  .site .star { border: 0; background: none; font-size: 18px; cursor: pointer; color: #c9c9c9; flex: none; }
+  .site .star.on { color: #e0a800; }
+  .autoteka { display: block; margin-top: 14px; padding: 14px; border-radius: 10px; background: #1a6b4a; color: #fff; text-decoration: none; text-align: center; font-weight: bold; font-size: 16px; }
+  .hint { font-size: 12px; color: #777; margin-top: 10px; line-height: 1.5; }
+  .saverow { display: flex; gap: 8px; margin-top: 6px; }
+  .saverow input { flex: 1; }
+  .saverow button { padding: 10px 14px; border: 1px solid #cfd8d3; border-radius: 8px; background: #fff; cursor: pointer; font-size: 14px; white-space: nowrap; }
+  .saved-item, .fav-item { display: flex; align-items: center; gap: 8px; padding: 8px 4px; border-bottom: 1px solid #eef2f0; font-size: 14px; }
+  .saved-item button, .fav-item button { border: 0; background: none; cursor: pointer; font-size: 14px; padding: 2px 6px; }
+  .fav-item a { color: #1a3d2e; text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .empty { color: #999; font-size: 13px; }
+  .csv-btn { margin-top: 8px; padding: 8px 14px; border: 1px solid #cfd8d3; border-radius: 8px; background: #fff; cursor: pointer; font-size: 13px; }
+</style>
+</head>
+<body>
+<header>
+  <svg class="logo" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+    <rect width="64" height="64" rx="14" fill="#fff"/>
+    <circle cx="28" cy="28" r="12" fill="none" stroke="#1a6b4a" stroke-width="5"/>
+    <line x1="37" y1="37" x2="50" y2="50" stroke="#1a6b4a" stroke-width="7" stroke-linecap="round"/>
+    <rect x="20" y="27" width="16" height="7" rx="2" fill="#1a6b4a"/>
+  </svg>
+  <h1>Подбор авто</h1>
+</header>
+<main>
+
+<div class="card">
+  <h2>01 · ПАРАМЕТРЫ ПОИСКА</h2>
+
+  <label for="mark">Марка</label>
+  <select id="mark"><option value="">— любая —</option></select>
+
+  <label for="model">Модель (необязательно)</label>
+  <select id="model" disabled><option value="">— сначала выберите марку —</option></select>
+
+  <label for="city">Город (необязательно)</label>
+  <input id="city" list="cities" placeholder="Санкт-Петербург, Москва...">
+  <datalist id="cities"></datalist>
+
+  <div class="row2">
+    <div><label for="pmin">Цена от, ₽</label><input id="pmin" type="number" inputmode="numeric" placeholder="0"></div>
+    <div><label for="pmax">Цена до, ₽</label><input id="pmax" type="number" inputmode="numeric" placeholder="1500000"></div>
+  </div>
+
+  <div class="row3">
+    <div><label for="ymin">Год от</label><input id="ymin" type="number" inputmode="numeric" placeholder="2015"></div>
+    <div><label for="ymax">Год до</label><input id="ymax" type="number" inputmode="numeric" placeholder="2022"></div>
+    <div><label for="mileage">Пробег до, км</label><input id="mileage" type="number" inputmode="numeric" placeholder="150000"></div>
+  </div>
+
+  <label>Кузов — можно отметить несколько (учитывает Auto.ru)</label>
+  <div class="chips" id="bodies"></div>
+</div>
+
+<div class="card">
+  <h2>02 · ССЫЛКИ НА ОБЪЯВЛЕНИЯ</h2>
+  <div id="sitelist"></div>
+  <button class="bigbtn" id="btn-all">Открыть все сайты (4)</button>
+
+  <a class="autoteka" href="https://autoteka.ru/proverka-probega" target="_blank" rel="noopener">🛡 Автотека · проверка истории авто</a>
+  <p class="hint">Автотека проверяет историю конкретного автомобиля — VIN или госномер вводятся уже на её странице, поэтому марка и модель из формы туда не передаются.</p>
+</div>
+
+<div class="card">
+  <h2>03 · СОХРАНЁННЫЕ ПОИСКИ</h2>
+  <div class="saverow">
+    <input id="search-name" placeholder="Название (например: RAV4 до 1,5 млн)">
+    <button id="btn-save">Сохранить текущий поиск</button>
+  </div>
+  <div id="saved-list" style="margin-top:8px"></div>
+</div>
+
+<div class="card">
+  <h2>04 · ИЗБРАННОЕ</h2>
+  <div id="fav-list"></div>
+  <button class="csv-btn" id="btn-csv" style="display:none">Скачать избранное в CSV</button>
+</div>
+
+</main>
+
+<script>
+// ---------- Справочники ----------
+
+// Города: слаги каждой площадки
+var CITIES = {
+  "Санкт-Петербург": { auto: "peterburg",    drom: "spb",             avito: "sankt-peterburg" },
+  "Москва":          { auto: "moskva",       drom: "moscow",          avito: "moskva" },
+  "Екатеринбург":    { auto: "ekaterinburg", drom: "ekaterinburg",    avito: "ekaterinburg" },
+  "Новосибирск":     { auto: "novosibirsk",  drom: "novosibirsk",     avito: "novosibirsk" },
+  "Казань":          { auto: "kazan",        drom: "kazan",           avito: "kazan" },
+  "Нижний Новгород": { auto: "nizhny_novgorod", drom: "nizhny_novgorod", avito: "nizhniy_novgorod" },
+  "Челябинск":       { auto: "chelyabinsk",  drom: "chelyabinsk",     avito: "chelyabinsk" },
+  "Самара":          { auto: "samara",       drom: "samara",          avito: "samara" },
+  "Уфа":             { auto: "ufa",          drom: "ufa",             avito: "ufa" },
+  "Краснодар":       { auto: "krasnodar",    drom: "krasnodar",       avito: "krasnodar" },
+  "Владивосток":     { auto: "vladivostok",  drom: "vladivostok",     avito: "vladivostok" }
+};
+
+// Марки: слаги площадок + ID Юлы там, где он известен
+var BRANDS = {
+  "Toyota":        { auto: "toyota",        drom: "toyota",        youla: 12040 },
+  "Lada":          { auto: "vaz",           drom: "lada",          youla: 12256 },
+  "Nissan":        { auto: "nissan",        drom: "nissan" },
+  "Kia":           { auto: "kia",           drom: "kia" },
+  "Hyundai":       { auto: "hyundai",       drom: "hyundai" },
+  "Volkswagen":    { auto: "volkswagen",    drom: "volkswagen" },
+  "Skoda":         { auto: "skoda",         drom: "skoda" },
+  "BMW":           { auto: "bmw",           drom: "bmw" },
+  "Mazda":         { auto: "mazda",         drom: "mazda",         youla: 12235 },
+  "Mitsubishi":    { auto: "mitsubishi",    drom: "mitsubishi" },
+  "Audi":          { auto: "audi",          drom: "audi" },
+  "Mercedes-Benz": { auto: "mercedes_benz", drom: "mercedes" },
+  "Ford":          { auto: "ford",          drom: "ford" },
+  "Honda":         { auto: "honda",         drom: "honda" },
+  "Chevrolet":     { auto: "chevrolet",     drom: "chevrolet" },
+  "Renault":       { auto: "renault",       drom: "renault" },
+  "Volvo":         { auto: "volvo",         drom: "volvo" },
+  "Subaru":        { auto: "subaru",        drom: "subaru" },
+  "Suzuki":        { auto: "suzuki",        drom: "suzuki" },
+  "Lexus":         { auto: "lexus",         drom: "lexus" },
+  "UAZ":           { auto: "uaz",           drom: "uaz" },
+  "Haval":         { auto: "haval",         drom: "haval" },
+  "Geely":         { auto: "geely",         drom: "geely" },
+  "Chery":         { auto: "chery",         drom: "chery" }
+};
+
+// Модели: название -> слаг (у Auto.ru и Дрома совпадает, кроме особых случаев)
+var MODELS = {
+  "Toyota": {
+    "Camry": "camry", "Corolla": "corolla", "RAV4": { auto: "rav_4", drom: "rav4" },
+    "Land Cruiser": "land_cruiser", "Land Cruiser Prado": "land_cruiser_prado",
+    "Highlander": "highlander", "Avensis": "avensis", "Yaris": "yaris", "Prius": "prius"
+  },
+  "Lada": {
+    "Granta": "granta", "Vesta": "vesta", "Largus": "largus", "Priora": "priora", "Kalina": "kalina"
+  },
+  "Nissan": {
+    "Qashqai": "qashqai", "X-Trail": "x_trail", "Juke": "juke", "Almera": "almera",
+    "Murano": "murano", "Teana": "teana", "Note": "note", "Pathfinder": "pathfinder"
+  },
+  "Kia": {
+    "Rio": "rio", "Ceed": "ceed", "Sportage": "sportage", "Sorento": "sorento",
+    "Seltos": "seltos", "Picanto": "picanto"
+  },
+  "Hyundai": {
+    "Solaris": "solaris", "Creta": "creta", "Tucson": "tucson", "Elantra": "elantra",
+    "Sonata": "sonata", "Santa Fe": "santa_fe", "i30": "i30"
+  },
+  "Volkswagen": {
+    "Polo": "polo", "Passat": "passat", "Tiguan": "tiguan", "Touareg": "touareg",
+    "Golf": "golf", "Jetta": "jetta", "Teramont": "teramont"
+  },
+  "Skoda": {
+    "Octavia": "octavia", "Rapid": "rapid", "Kodiaq": "kodiaq", "Karoq": "karoq",
+    "Superb": "superb", "Fabia": "fabia", "Yeti": "yeti"
+  },
+  "BMW": {
+    "3 серия": "3_series", "5 серия": "5_series", "X3": "x3", "X5": "x5", "X6": "x6"
+  },
+  "Mazda": {
+    "Mazda 3": "mazda_3", "Mazda 6": "mazda_6", "CX-5": "cx_5", "CX-9": "cx_9"
+  },
+  "Mitsubishi": {
+    "Lancer": "lancer", "Outlander": "outlander", "Pajero": "pajero",
+    "Pajero Sport": "pajero_sport", "ASX": "asx", "L200": "l200"
+  },
+  "Audi": { "A3": "a3", "A4": "a4", "A6": "a6", "Q3": "q3", "Q5": "q5", "Q7": "q7" },
+  "Mercedes-Benz": {
+    "C-класс": "c_class", "E-класс": "e_class", "S-класс": "s_class",
+    "GLA": "gla", "GLC": "glc", "GLE": "gle"
+  },
+  "Ford": {
+    "Focus": "focus", "Fiesta": "fiesta", "Mondeo": "mondeo", "Kuga": "kuga", "Explorer": "explorer"
+  },
+  "Honda": { "Civic": "civic", "Accord": "accord", "CR-V": "cr_v", "Pilot": "pilot" },
+  "Chevrolet": { "Niva": "niva", "Cruze": "cruze", "Lacetti": "lacetti", "Captiva": "captiva", "Aveo": "aveo" },
+  "Renault": {
+    "Logan": "logan", "Duster": "duster", "Sandero": "sandero", "Kaptur": "kaptur",
+    "Megane": "megane", "Clio": "clio", "Arkana": "arkana"
+  },
+  "Volvo": { "XC40": "xc40", "XC60": "xc60", "XC90": "xc90" },
+  "Subaru": { "Forester": "forester", "Outback": "outback", "Impreza": "impreza", "Legacy": "legacy", "XV": "xv" },
+  "Suzuki": { "Grand Vitara": "grand_vitara", "SX4": "sx4", "Jimny": "jimny", "Vitara": "vitara" },
+  "Lexus": { "RX": "rx", "NX": "nx", "ES": "es", "LX": "lx", "GX": "gx" },
+  "UAZ": { "Patriot": "patriot", "Hunter": "hunter" },
+  "Haval": { "Jolion": "jolion", "F7": "f7", "Dargo": "dargo" },
+  "Geely": { "Coolray": "coolray", "Atlas": "atlas", "Monjaro": "monjaro" },
+  "Chery": { "Tiggo 4": "tiggo_4", "Tiggo 7 Pro": "tiggo_7_pro", "Arrizo 8": "arrizo_8" }
+};
+
+// ID моделей Юлы: {ID марки: {слаг модели: ID}}
+var YOULA_MODEL_IDS = { "12040": { "rav4": 12785 } };
+
+// Кузова: подпись -> слаг Auto.ru
+var BODIES = [
+  ["Седан", "sedan"], ["Хэтчбек", "hatchback"], ["Лифтбек", "liftback"],
+  ["Универсал", "wagon"], ["Кроссовер / внедорожник", "suv"], ["Купе", "coupe"],
+  ["Кабриолет", "cabriolet"], ["Пикап", "pickup"], ["Минивэн", "minivan"]
+];
+
+var SITES = [
+  { key: "auto",  name: "Auto.ru",    dom: "auto.ru",     color: "#d0021b" },
+  { key: "drom",  name: "Drom.ru",    dom: "auto.drom.ru", color: "#0a5bb5" },
+  { key: "avito", name: "Авито Авто", dom: "avito.ru",    color: "#04e061" },
+  { key: "youla", name: "Юла Авто",   dom: "youla.ru",    color: "#00c853" }
+];
+
+// ---------- Утилиты ----------
+function $(id) { return document.getElementById(id); }
+function esc(s) { return encodeURIComponent(s).replace(/%20/g, "+"); }
+function num(v) { v = parseInt(v, 10); return (isNaN(v) || v <= 0) ? null : v; }
+function store(key, val) {
+  try {
+    if (val === undefined) { var s = localStorage.getItem(key); return s ? JSON.parse(s) : null; }
+    localStorage.setItem(key, JSON.stringify(val));
+  } catch (e) { return null; }
+}
+
+// ---------- Заполнение списков ----------
+(function() {
+  var sel = $("mark");
+  Object.keys(BRANDS).forEach(function(name) {
+    var o = document.createElement("option");
+    o.value = name; o.textContent = name;
+    sel.appendChild(o);
+  });
+  var dl = $("cities");
+  Object.keys(CITIES).forEach(function(name) {
+    var o = document.createElement("option");
+    o.value = name; dl.appendChild(o);
+  });
+  var bc = $("bodies");
+  BODIES.forEach(function(b) {
+    var d = document.createElement("div");
+    d.className = "chip"; d.textContent = b[0]; d.dataset.slug = b[1];
+    d.addEventListener("click", function() { d.classList.toggle("on"); refresh(); });
+    bc.appendChild(d);
+  });
+})();
+
+// Модель зависит от марки
+function fillModels() {
+  var mark = $("mark").value;
+  var msel = $("model");
+  msel.innerHTML = "";
+  if (!mark) {
+    var o = document.createElement("option");
+    o.value = ""; o.textContent = "— сначала выберите марку —";
+    msel.appendChild(o); msel.disabled = true;
+    return;
+  }
+  msel.disabled = false;
+  var o0 = document.createElement("option");
+  o0.value = ""; o0.textContent = "— любая модель —";
+  msel.appendChild(o0);
+  Object.keys(MODELS[mark]).forEach(function(name) {
+    var o = document.createElement("option");
+    o.value = name; o.textContent = name;
+    msel.appendChild(o);
+  });
+}
+
+// Слаг модели для площадки: у rav4 и подобных бывают отличия
+function modelSlug(mark, modelName, plat) {
+  var m = MODELS[mark][modelName];
+  if (typeof m === "string") return m;
+  return m[plat] || m.auto;
+}
+
+// ---------- Построение ссылок ----------
+function buildLinks() {
+  var mark = $("mark").value;
+  var modelName = $("model").value;
+  var cityName = $("city").value.trim();
+  var pmin = num($("pmin").value), pmax = num($("pmax").value);
+  var ymin = num($("ymin").value), ymax = num($("ymax").value);
+  var mileage = num($("mileage").value);
+  var bodies = [];
+  document.querySelectorAll("#bodies .chip.on").forEach(function(c) { bodies.push(c.dataset.slug); });
+
+  var city = CITIES[cityName] || null;
+  var b = mark ? BRANDS[mark] : null;
+
+  // ---- Auto.ru
+  var autoPath = city ? city.auto + "/" : "";
+  var autoUrl = "https://auto.ru/cars/" + autoPath + (mark ? b.auto + "/" : "all/");
+  if (mark && modelName) autoUrl += modelSlug(mark, modelName, "auto") + "/all/";
+  else autoUrl += "all/";
+  var aq = [];
+  if (pmin) aq.push("price_from=" + pmin);
+  if (pmax) aq.push("price_to=" + pmax);
+  if (ymin) aq.push("year_from=" + ymin);
+  if (ymax) aq.push("year_to=" + ymax);
+  if (mileage) aq.push("mileage_to=" + mileage);
+  if (bodies.length) aq.push("body_type=" + bodies.join(","));
+  if (aq.length) autoUrl += "?" + aq.join("&");
+
+  // ---- Дром
+  var dromPath = city ? city.drom + "/" : "";
+  var dromUrl = "https://auto.drom.ru/" + dromPath + (mark ? b.drom + (modelName ? "/" + modelSlug(mark, modelName, "drom") + "/" : "/") : "");
+  if (!mark) dromUrl = dromUrl.replace(/\/*$/, "/");
+  var dq = [];
+  if (pmin) dq.push("minprice=" + pmin);
+  if (pmax) dq.push("maxprice=" + pmax);
+  if (ymin) dq.push("minyear=" + ymin);
+  if (ymax) dq.push("maxyear=" + ymax);
+  if (mileage) dq.push("maxmileage=" + mileage);
+  if (dq.length) dromUrl += "?" + dq.join("&");
+
+  // ---- Авито: категория «Автомобили» + поиск по названию
+  var avitoPath = city ? city.avito + "/" : "all/";
+  var avitoUrl = "https://www.avito.ru/" + avitoPath + "avtomobili-ASgBAgICAUTGB~pm?cd=1";
+  var avq = [];
+  if (mark) avq.push(mark);
+  if (mark && modelName) avq.push(modelName.replace(/-/g, " "));
+  if (avq.length) avitoUrl += "&q=" + esc(avq.join(" "));
+  if (pmin) avitoUrl += "&pmin=" + pmin;
+  if (pmax) avitoUrl += "&pmax=" + pmax;
+
+  // ---- Юла: категория «Автомобили» + фильтр марки по ID, модель поиском
+  var youlaUrl = "https://youla.ru/all/auto";
+  var yq = [];
+  if (b && b.youla) {
+    yq.push("attributes[auto_brand][0]=" + b.youla);
+    if (modelName) {
+      var mIds = YOULA_MODEL_IDS[String(b.youla)];
+      var mSlug = modelSlug(mark, modelName, "drom");
+      if (mIds && mIds[mSlug]) yq.push("attributes[auto_model][0]=" + mIds[mSlug]);
+      else yq.push("q=" + esc(modelName.replace(/-/g, " ")));
+    }
+  } else if (mark) {
+    yq.push("q=" + esc(modelName ? mark + " " + modelName.replace(/-/g, " ") : mark));
+  }
+  if (yq.length) youlaUrl += "?" + yq.join("&");
+
+  return { auto: autoUrl, drom: dromUrl, avito: avitoUrl, youla: youlaUrl };
+}
+
+// ---------- Рендер списка площадок ----------
+function renderSites(links) {
+  var host = $("sitelist");
+  host.innerHTML = "";
+  var favs = store("pa_favs") || [];
+  SITES.forEach(function(s) {
+    var row = document.createElement("div");
+    row.className = "site";
+    var isFav = favs.some(function(f) { return f.url === links[s.key]; });
+    row.innerHTML =
+      '<span class="dot" style="background:' + s.color + '"></span>' +
+      '<span class="col"><span class="name">' + s.name + '</span><br><span class="dom">' + s.dom + '</span></span>' +
+      '<button class="star' + (isFav ? " on" : "") + '" title="В избранное">' + (isFav ? "★" : "☆") + '</button>' +
+      '<a class="open" target="_blank" rel="noopener" href="' + links[s.key] + '">Открыть</a>';
+    row.querySelector(".star").addEventListener("click", function() {
+      var fs = store("pa_favs") || [];
+      var url = links[s.key];
+      var idx = fs.findIndex(function(f) { return f.url === url; });
+      if (idx >= 0) fs.splice(idx, 1);
+      else fs.unshift({ title: s.name + " · " + (markLabel()), url: url });
+      store("pa_favs", fs);
+      renderSites(buildLinks()); renderFavs();
+    });
+    host.appendChild(row);
+  });
+}
+function markLabel() {
+  var m = $("mark").value, mm = $("model").value;
+  var c = $("city").value.trim();
+  var t = [m, mm].filter(Boolean).join(" ");
+  if (c) t += (t ? " · " : "") + c;
+  return t || "поиск";
+}
+
+// ---------- Сохранённые поиски ----------
+function renderSaved() {
+  var list = $("saved-list");
+  var arr = store("pa_searches") || [];
+  list.innerHTML = "";
+  if (!arr.length) { list.innerHTML = '<div class="empty">Пока ничего не сохранено.</div>'; return; }
+  arr.forEach(function(item, i) {
+    var d = document.createElement("div");
+    d.className = "saved-item";
+    d.innerHTML = '<span>' + item.name + '</span><span style="flex:1"></span>';
+    var apply = document.createElement("button");
+    apply.textContent = "Применить";
+    var del = document.createElement("button");
+    del.textContent = "✕";
+    d.appendChild(apply); d.appendChild(del);
+    apply.addEventListener("click", function() {
+      $("mark").value = item.params.mark || "";
+      fillModels();
+      $("model").value = item.params.model || "";
+      $("city").value = item.params.city || "";
+      $("pmin").value = item.params.pmin || "";
+      $("pmax").value = item.params.pmax || "";
+      $("ymin").value = item.params.ymin || "";
+      $("ymax").value = item.params.ymax || "";
+      $("mileage").value = item.params.mileage || "";
+      document.querySelectorAll("#bodies .chip").forEach(function(c) {
+        c.classList.toggle("on", (item.params.bodies || []).indexOf(c.dataset.slug) >= 0);
+      });
+      refresh();
+    });
+    del.addEventListener("click", function() {
+      arr.splice(i, 1); store("pa_searches", arr); renderSaved();
+    });
+    list.appendChild(d);
+  });
+}
+
+$("btn-save").addEventListener("click", function() {
+  var name = $("search-name").value.trim();
+  if (!name) { $("search-name").focus(); return; }
+  var params = {
+    mark: $("mark").value, model: $("model").value, city: $("city").value.trim(),
+    pmin: $("pmin").value, pmax: $("pmax").value,
+    ymin: $("ymin").value, ymax: $("ymax").value,
+    mileage: $("mileage").value,
+    bodies: Array.prototype.map.call(document.querySelectorAll("#bodies .chip.on"), function(c) { return c.dataset.slug; })
+  };
+  var arr = store("pa_searches") || [];
+  arr.unshift({ name: name, params: params });
+  store("pa_searches", arr);
+  $("search-name").value = "";
+  renderSaved();
+});
+
+// ---------- Избранное + CSV ----------
+function renderFavs() {
+  var list = $("fav-list");
+  var arr = store("pa_favs") || [];
+  list.innerHTML = "";
+  $("btn-csv").style.display = arr.length ? "block" : "none";
+  if (!arr.length) { list.innerHTML = '<div class="empty">Пока ничего не сохранено.</div>'; return; }
+  arr.forEach(function(f, i) {
+    var d = document.createElement("div");
+    d.className = "fav-item";
+    d.innerHTML = '<a href="' + f.url + '" target="_blank" rel="noopener">' + f.title + '</a><span style="flex:1"></span>';
+    var del = document.createElement("button");
+    del.textContent = "✕";
+    d.appendChild(del);
+    del.addEventListener("click", function() {
+      arr.splice(i, 1); store("pa_favs", arr); renderFavs(); renderSites(buildLinks());
+    });
+    list.appendChild(d);
+  });
+}
+
+$("btn-csv").addEventListener("click", function() {
+  var arr = store("pa_favs") || [];
+  var rows = ["Название;Ссылка"].concat(arr.map(function(f) {
+    return '"' + f.title.replace(/"/g, '""') + '";"' + f.url + '"';
+  }));
+  var blob = new Blob(["\ufeff" + rows.join("\r\n")], { type: "text/csv;charset=utf-8" });
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "izbrannoe-auto.csv";
+  a.click();
+  URL.revokeObjectURL(a.href);
+});
+
+// ---------- Сборка и обновление ----------
+function refresh() {
+  var links = buildLinks();
+  renderSites(links);
+}
+$("mark").addEventListener("change", function() {
+  fillModels();
+  $("model").value = "";
+  refresh();
+});
+["model", "city", "pmin", "pmax", "ymin", "ymax", "mileage"].forEach(function(id) {
+  $(id).addEventListener("input", refresh);
+});
+$("btn-all").addEventListener("click", function() {
+  var links = buildLinks();
+  ["auto", "drom", "avito", "youla"].forEach(function(k, i) {
+    setTimeout(function() { window.open(links[k], "_blank"); }, i * 350);
+  });
+});
+
+// старт
+fillModels();
+refresh();
+renderSaved();
+renderFavs();
+</script>
+</body>
+</html>
