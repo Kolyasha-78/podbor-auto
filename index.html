@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<meta name="theme-color" content="#1a6b4a"/>
+<title>Подбор авто</title>
+<link rel="manifest" href="manifest.json"/>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231a6b4a'/%3E%3Ccircle cx='26' cy='25' r='12' fill='none' stroke='white' stroke-width='4'/%3E%3Cline x1='35' y1='34' x2='45' y2='44' stroke='white' stroke-width='5' stroke-linecap='round'/%3E%3Cpath d='M18 46h24l-3 7H21z' fill='white'/%3E%3Crect x='23' y='40' width='14' height='7' rx='2' fill='white'/%3E%3C/svg%3E"/>
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"/>
+<link rel="apple-touch-icon" href="icon-180.png"/>
+<style>
+/* ================================================================
+   СТИЛИ - раздел 1. База
+   ================================================================ */
+:root{
+  --bg:#f6f7f9; --ink:#1c2331; --mut:#5b6472;
+  --green:#1a6b4a; --green-d:#14523a;
+  --card:#ffffff; --line:#e3e7ec; --soft:#f0f3f6;
+}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+.wrap{max-width:760px;margin:0 auto;padding:24px 16px 56px}
+h1{font-size:28px;margin:8px 0 4px;letter-spacing:-.01em}
+.sub{color:var(--mut);margin:0 0 22px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:20px}
+.kicker{font-size:12px;letter-spacing:.12em;color:#8a94a4;font-weight:700;margin:0 0 14px;text-transform:uppercase}
+label{display:block;font-size:13px;color:var(--mut);margin:12px 0 6px}
+input{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font-size:16px;background:#fff;color:var(--ink)}
+input:focus{outline:2px solid rgba(26,107,74,.25);border-color:var(--green)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+@media(max-width:560px){.row2,.row3{grid-template-columns:1fr}}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.chip{padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:#fff;font-size:14px;cursor:pointer;user-select:none}
+.chip.on{background:var(--green);color:#fff;border-color:var(--green)}
+.btn{display:inline-block;padding:10px 16px;border-radius:10px;border:1px solid var(--line);background:#fff;font-size:15px;cursor:pointer;color:var(--ink)}
+.btn:active{transform:scale(.98)}
+.btn.pri{background:var(--green);color:#fff;border-color:var(--green);width:100%;padding:14px;font-size:16px;font-weight:600}
+.btn.dang{color:#b3261e;border-color:#f2d7d5}
+.linkrow{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid var(--line);border-radius:12px;margin-bottom:10px}
+.linkrow .nm{font-weight:600;white-space:nowrap}
+.linkrow .host{color:var(--mut);font-size:13px;word-break:break-all;flex:1}
+.linkrow button{white-space:nowrap}
+.autoteka{display:block;text-align:center;background:var(--green);color:#fff;border-radius:12px;padding:15px;font-size:16px;font-weight:600;text-decoration:none;margin:14px 0 8px}
+.autoteka:active{background:var(--green-d)}
+.note{color:var(--mut);font-size:13px;margin:8px 0 0}
+.small{font-size:13px;color:var(--mut)}
+.item{display:flex;justify-content:space-between;align-items:center;padding:10px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;gap:8px}
+.item .txt{flex:1;min-width:0;overflow-wrap:anywhere}
+hr{border:none;border-top:1px solid var(--line);margin:16px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Подбор авто</h1>
+  <p class="sub">Ссылки на объявления сразу на четырёх площадках + проверка истории через Автотеку</p>
+
+  <!-- ================= РАЗДЕЛ 2. Параметры поиска ================= -->
+  <div class="card">
+    <p class="kicker">01 · Параметры поиска</p>
+
+    <label for="brand">Марка</label>
+    <input id="brand" list="brands" placeholder="Toyota, Lada, Kia..." autocomplete="off"/>
+    <datalist id="brands">
+      <option>Toyota</option><option>Lada</option><option>Nissan</option><option>Kia</option>
+      <option>Hyundai</option><option>Volkswagen</option><option>Skoda</option><option>BMW</option>
+      <option>Mazda</option><option>Mitsubishi</option><option>Honda</option><option>Renault</option>
+      <option>Ford</option><option>Chevrolet</option><option>Mercedes-Benz</option><option>Audi</option>
+      <option>Subaru</option><option>Suzuki</option><option>УАЗ</option><option>ГАЗ</option>
+    </datalist>
+
+    <div class="row2">
+      <div><label for="model">Модель (необязательно)</label><input id="model" placeholder="RAV4, Ларгус..." autocomplete="off"/></div>
+      <div><label for="city">Город (необязательно)</label><input id="city" list="cities" placeholder="Санкт-Петербург" autocomplete="off"/>
+        <datalist id="cities">
+          <option>Санкт-Петербург</option><option>Москва</option><option>Екатеринбург</option>
+          <option>Новосибирск</option><option>Казань</option><option>Нижний Новгород</option>
+          <option>Челябинск</option><option>Самара</option><option>Омск</option>
+          <option>Ростов-на-Дону</option><option>Уфа</option><option>Краснодар</option><option>Владивосток</option>
+        </datalist>
+      </div>
+    </div>
+
+    <div class="row2">
+      <div><label for="priceFrom">Цена от, ₽</label><input id="priceFrom" inputmode="numeric" placeholder="300000"/></div>
+      <div><label for="priceTo">Цена до, ₽</label><input id="priceTo" inputmode="numeric" placeholder="1500000"/></div>
+    </div>
+
+    <div class="row3">
+      <div><label for="yearFrom">Год от</label><input id="yearFrom" inputmode="numeric" placeholder="2015"/></div>
+      <div><label for="yearTo">Год до</label><input id="yearTo" inputmode="numeric" placeholder="2022"/></div>
+      <div><label for="mileage">Пробег до, км</label><input id="mileage" inputmode="numeric" placeholder="150000"/></div>
+    </div>
+
+    <label>Кузов — можно отметить несколько</label>
+    <div class="chips" id="bodies">
+      <span class="chip" data-v="Седан">Седан</span>
+      <span class="chip" data-v="Хэтчбек">Хэтчбек</span>
+      <span class="chip" data-v="Лифтбек">Лифтбек</span>
+      <span class="chip" data-v="Универсал">Универсал</span>
+      <span class="chip" data-v="Кроссовер / внедорожник">Кроссовер / внедорожник</span>
+      <span class="chip" data-v="Купе">Купе</span>
+      <span class="chip" data-v="Кабриолет">Кабриолет</span>
+      <span class="chip" data-v="Пикап">Пикап</span>
+      <span class="chip" data-v="Минивэн">Минивэн</span>
+    </div>
+    <p class="note">Кузов и другие тонкие фильтры надёжнее выбрать на самой площадке — ссылки открывают общий список, выбранное подскажет площадке.</p>
+  </div>
+
+  <!-- ================= РАЗДЕЛ 3. Ссылки на площадки ================= -->
+  <div class="card">
+    <p class="kicker">02 · Ссылки на объявления</p>
+    <div id="links"></div>
+    <button class="btn pri" id="openAll">Открыть все сайты (4)</button>
+    <p class="note">Если браузер заблокирует открытие всех вкладок разом — разрешите всплывающие окна для этого сайта.</p>
+  </div>
+
+  <!-- ================= РАЗДЕЛ 4. Автотека ================= -->
+  <div class="card">
+    <p class="kicker">03 · Проверка истории</p>
+    <a class="autoteka" href="https://autoteka.ru/proverka-probega" target="_blank" rel="noopener">Автотека · проверка истории авто</a>
+    <p class="note">Автотека не ищет объявления: она проверяет историю конкретного автомобиля по VIN или госномеру. Вводите их уже на странице Автотеки.</p>
+  </div>
+
+  <!-- ================= РАЗДЕЛ 5. Сохранённые поиски ================= -->
+  <div class="card">
+    <p class="kicker">04 · Сохранённые поиски</p>
+    <div class="row2">
+      <input id="saveName" placeholder="Название (например: RAV4 до 1,5 млн)"/>
+      <button class="btn" id="saveSearch">Сохранить текущий поиск</button>
+    </div>
+    <div id="searches" style="margin-top:12px"></div>
+    <p class="small" id="searchesEmpty">Пока ничего не сохранено.</p>
+  </div>
+
+  <!-- ================= РАЗДЕЛ 6. Избранное ================= -->
+  <div class="card">
+    <p class="kicker">05 · Избранное</p>
+    <div class="row2">
+      <input id="favText" placeholder="Например: RAV4 2018, 790 000 ₽, Drom"/>
+      <button class="btn" id="addFav">Добавить в избранное</button>
+    </div>
+    <div id="favs" style="margin-top:12px"></div>
+    <p class="small" id="favsEmpty">Пока ничего не добавлено.</p>
+    <button class="btn" id="exportFavs" style="margin-top:8px">Скачать избранное (CSV)</button>
+  </div>
+
+  <p class="small">Данные хранятся только в вашем браузере (localStorage). Ссылки открываются в новых вкладках.</p>
+</div>
+
+<script>
+/* ================================================================
+   JS - раздел 1. Справочники городов и слагов
+   ================================================================ */
+var CITY_ALIASES = {"спб":"санкт-петербург","питер":"санкт-петербург","spb":"санкт-петербург","мск":"москва","нск":"новосибирск"};
+var CITIES = {
+  "санкт-петербург":{a:"sankt-peterburg",d:"spb",v:"sankt-peterburg",y:"sankt-peterburg"},
+  "москва":{a:"moskva",d:"moscow",v:"moskva",y:"moskva"},
+  "екатеринбург":{a:"ekaterinburg",d:"ekb",v:"ekaterinburg",y:"ekaterinburg"},
+  "новосибирск":{a:"novosibirsk",d:"novosibirsk",v:"novosibirsk",y:"novosibirsk"},
+  "казань":{a:"kazan",d:"kazan",v:"kazan",y:"kazan"},
+  "нижний новгород":{a:"nizhny_novgorod",d:"nnovgorod",v:"nizhniy_novgorod",y:"nizhniy-novgorod"},
+  "челябинск":{a:"chelyabinsk",d:"chelyabinsk",v:"chelyabinsk",y:"chelyabinsk"},
+  "самара":{a:"samara",d:"samara",v:"samara",y:"samara"},
+  "омск":{a:"omsk",d:"omsk",v:"omsk",y:"omsk"},
+  "ростов-на-дону":{a:"rostov-na-donu",d:"rostov",v:"rostov-na-donu",y:"rostov-na-donu"},
+  "уфа":{a:"ufa",d:"ufa",v:"ufa",y:"ufa"},
+  "краснодар":{a:"krasnodar",d:"krasnodar",v:"krasnodar",y:"krasnodar"},
+  "владивосток":{a:"vladivostok",d:"vladivostok",v:"vladivostok",y:"vladivostok"}
+};
+var TRANSLIT_MAP = {"а":"a","б":"b","в":"v","г":"g","д":"d","е":"e","ё":"e","ж":"zh","з":"z","и":"i","й":"i","к":"k","л":"l","м":"m","н":"n","о":"o","п":"p","р":"r","с":"s","т":"t","у":"u","ф":"f","х":"h","ц":"c","ч":"ch","ш":"sh","щ":"sch","ъ":"","ы":"y","ь":"","э":"e","ю":"yu","я":"ya"};
+var BRAND_FIX = {"мерседес":"mercedes-benz","мерседес бенц":"mercedes-benz","мерседес-бенц":"mercedes-benz","бмв":"bmw","москвич":"moskvich","ладa":"lada"};
+var AUTO_FIX = {"rav4":"rav_4","raf4":"rav_4"};
+var DROM_FIX = {"rav_4":"rav4"};
+
+/* ================================================================
+   JS - раздел 2. Служебные функции
+   ================================================================ */
+function $id(x){return document.getElementById(x)}
+function translit(s){
+  var out="";
+  s=s.toLowerCase();
+  for(var i=0;i<s.length;i++){out+=(TRANSLIT_MAP[s[i]]!==undefined?TRANSLIT_MAP[s[i]]:s[i]);}
+  return out;
+}
+function slugBrand(s){
+  var t=s.trim().toLowerCase().replace(/-/g," ").replace(/\s+/g," ");
+  if(BRAND_FIX[t])return BRAND_FIX[t];
+  return translit(t).replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");
+}
+function slugModel(s){
+  var t=s.trim().toLowerCase().replace(/\s+/g,"-");
+  return t;
+}
+function normCity(s){
+  var t=s.trim().toLowerCase();
+  if(CITY_ALIASES[t])t=CITY_ALIASES[t];
+  return CITIES[t]?t:"";
+}
+function num(v){v=parseInt((v||"").replace(/\D/g,""),10);return isNaN(v)?null:v}
+function q(s){return encodeURIComponent(s)}
+
+/* ================================================================
+   JS - раздел 3. Сборка ссылок
+   ================================================================ */
+function collect(){
+  return {
+    brand:$id("brand").value.trim(),
+    model:$id("model").value.trim(),
+    city:$id("city").value.trim(),
+    pf:num($id("priceFrom").value),
+    pt:num($id("priceTo").value),
+    yf:num($id("yearFrom").value),
+    yt:num($id("yearTo").value),
+    km:num($id("mileage").value),
+    bodies:[].map.call(document.querySelectorAll(".chip.on"),function(c){return c.dataset.v})
+  };
+}
+function buildLinks(){
+  var d=collect();
+  var g=CITIES[normCity(d.city)];
+  var b=d.brand?slugBrand(d.brand):"";
+  var m=d.model?slugModel(d.model):"";
+  var mb=AUTO_FIX[m]||m;
+  var md=DROM_FIX[m]||m;
+  var out=[];
+
+  /* --- Auto.ru --- */
+  var au="https://auto.ru/"+(g?g.a+"/":"")+"cars"+(b?"/"+b+(mb?"/"+mb+"/":"/all/"):"/all/");
+  var ap=[];
+  if(d.pf)ap.push("price_from="+d.pf);
+  if(d.pt)ap.push("price_to="+d.pt);
+  if(d.yf)ap.push("year_from="+d.yf);
+  if(d.yt)ap.push("year_to="+d.yt);
+  if(d.km)ap.push("mileage_max="+d.km);
+  if(ap.length)au+=(au.indexOf("?")<0?"?":"&")+ap.join("&");
+  out.push({name:"Auto.ru",u:au});
+
+  /* --- Drom --- */
+  var dr="https://auto.drom.ru/"+(g?g.d+"/":"")+(b?b+(md?"/"+md+"/":"/"):"");
+  var dp=[];
+  if(d.pf)dp.push("minprice="+d.pf);
+  if(d.pt)dp.push("maxprice="+d.pt);
+  if(d.yf)dp.push("minyear="+d.yf);
+  if(d.yt)dp.push("maxyear="+d.yt);
+  if(dp.length)dr+=(dr.indexOf("?")<0?"?":"&")+dp.join("&");
+  out.push({name:"Drom",u:dr});
+
+  /* --- Авито --- */
+  var av="https://www.avito.ru/"+(g?g.v:"all")+"/avtomobili";
+  var vp=[];
+  var qstr=(d.brand+" "+d.model).trim();
+  if(qstr)vp.push("q="+q(qstr));
+  if(d.pf)vp.push("pmin="+d.pf);
+  if(d.pt)vp.push("pmax="+d.pt);
+  if(vp.length)av+="?"+vp.join("&");
+  out.push({name:"Авито Авто",u:av});
+
+  /* --- Юла --- */
+  var yo="https://youla.ru/"+(g?g.y:"all")+"/avtomobili";
+  var yp=[];
+  if(qstr)yp.push("q="+q(qstr));
+  if(yp.length)yo+="?"+yp.join("&");
+  out.push({name:"Юла Авто",u:yo});
+
+  return out;
+}
+function renderLinks(){
+  var box=$id("links");
+  box.innerHTML="";
+  var list=buildLinks();
+  list.forEach(function(l){
+    var row=document.createElement("div");
+    row.className="linkrow";
+    var host="";
+    try{host=new URL(l.u).host}catch(e){host=""}
+    row.innerHTML='<span class="nm">'+l.name+'</span><span class="host">'+l.u.replace(/^https?:\/\//,"")+'</span>';
+    var btn=document.createElement("button");
+    btn.className="btn";
+    btn.textContent="Открыть";
+    btn.onclick=function(){window.open(l.u,"_blank","noopener")};
+    row.appendChild(btn);
+    box.appendChild(row);
+  });
+}
+function openAll(){
+  buildLinks().forEach(function(l){window.open(l.u,"_blank","noopener")});
+}
+
+/* ================================================================
+   JS - раздел 4. Сохранённые поиски и избранное
+   ================================================================ */
+function store(k,v){localStorage.setItem(k,JSON.stringify(v))}
+function load(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v===null?d:v}catch(e){return d}}
+
+function saveSearch(){
+  var name=$id("saveName").value.trim();
+  if(!name){$id("saveName").focus();return}
+  var arr=load("pa_searches",[]);
+  arr.push({n:name,d:collect()});
+  store("pa_searches",arr);
+  $id("saveName").value="";
+  renderSearches();
+}
+function renderSearches(){
+  var arr=load("pa_searches",[]);
+  var box=$id("searches");
+  box.innerHTML="";
+  $id("searchesEmpty").style.display=arr.length?"none":"block";
+  arr.forEach(function(s,i){
+    var row=document.createElement("div");
+    row.className="item";
+    row.innerHTML='<span class="txt">'+s.n+'</span>';
+    var b1=document.createElement("button");b1.className="btn";b1.textContent="Загрузить";
+    b1.onclick=function(){applyState(s.d);renderLinks()};
+    var b2=document.createElement("button");b2.className="btn dang";b2.textContent="✕";
+    b2.onclick=function(){arr.splice(i,1);store("pa_searches",arr);renderSearches()};
+    row.appendChild(b1);row.appendChild(b2);
+    box.appendChild(row);
+  });
+}
+function applyState(d){
+  $id("brand").value=d.brand||"";$id("model").value=d.model||"";$id("city").value=d.city||"";
+  $id("priceFrom").value=d.pf||"";$id("priceTo").value=d.pt||"";
+  $id("yearFrom").value=d.yf||"";$id("yearTo").value=d.yt||"";$id("mileage").value=d.km||"";
+  document.querySelectorAll(".chip").forEach(function(c){c.classList.toggle("on",(d.bodies||[]).indexOf(c.dataset.v)>=0)});
+}
+function addFav(){
+  var t=$id("favText").value.trim();
+  if(!t){$id("favText").focus();return}
+  var arr=load("pa_favs",[]);
+  arr.push({t:t,ts:new Date().toISOString().slice(0,10)});
+  store("pa_favs",arr);
+  $id("favText").value="";
+  renderFavs();
+}
+function renderFavs(){
+  var arr=load("pa_favs",[]);
+  var box=$id("favs");
+  box.innerHTML="";
+  $id("favsEmpty").style.display=arr.length?"none":"block";
+  arr.forEach(function(f,i){
+    var row=document.createElement("div");
+    row.className="item";
+    row.innerHTML='<span class="txt">'+f.t+' <span class="small">· '+f.ts+'</span></span>';
+    var b2=document.createElement("button");b2.className="btn dang";b2.textContent="✕";
+    b2.onclick=function(){arr.splice(i,1);store("pa_favs",arr);renderFavs()};
+    row.appendChild(b2);
+    box.appendChild(row);
+  });
+}
+function exportFavs(){
+  var arr=load("pa_favs",[]);
+  if(!arr.length){$id("favText").focus();return}
+  var csv="\ufeffдата;заметка\n";
+  arr.forEach(function(f){csv+=f.ts+';"'+f.t.replace(/"/g,'""')+'"\n'});
+  var blob=new Blob([csv],{type:"text/csv;charset=utf-8"});
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download="izbrannoe-avto.csv";
+  a.click();
+}
+
+/* ================================================================
+   JS - раздел 5. Автосохранение формы и запуск
+   ================================================================ */
+function savedForm(){return load("pa_form",{})}
+function autosave(){
+  store("pa_form",collect());
+}
+function restoreForm(){
+  var d=savedForm();
+  applyState(d);
+}
+document.addEventListener("input",function(e){autosave()});
+document.addEventListener("click",function(e){
+  if(e.target.classList.contains("chip")){e.target.classList.toggle("on");autosave();renderLinks()}
+});
+$id("openAll").addEventListener("click",openAll);
+$id("saveSearch").addEventListener("click",saveSearch);
+$id("addFav").addEventListener("click",addFav);
+$id("exportFavs").addEventListener("click",exportFavs);
+["brand","model","city","priceFrom","priceTo","yearFrom","yearTo","mileage"].forEach(function(id){
+  $id(id).addEventListener("change",renderLinks);
+});
+restoreForm();
+renderLinks();
+renderSearches();
+renderFavs();
+</script>
+</body>
+</html>
